@@ -1,0 +1,116 @@
+# Exemple de profil (identité fictive). Copie ce fichier en profil.yaml ou lance 0_configurer_profil.bat.
+identite:
+  prenom: Camille
+  nom: Martin
+  email: camille.martin@example.com
+  telephone: '0600000000'
+  lien_projets: https://github.com/exemple
+  genre: f
+formation:
+  diplome: BUT Informatique 2e année
+  parcours: Parcours A - Développement et IA
+  etablissement: IUT du Littoral Côte d'Opale
+  niveau_bac_plus: 2
+stage:
+  debut: '2027-04-19'
+  duree_semaines_min: 8
+  duree_semaines_max: 10
+recherche:
+  ville:
+    nom: Lille
+    lat: 50.6311
+    lon: 3.0468
+    dep: '59'
+  rayon_km: 50
+  rayon_elargi_km: 100
+  autres_villes:
+  - nom: Calais
+    lat: 50.9523
+    lon: 1.869
+    dep: '62'
+    rayon_km: 15
+    poids: 65
+  - nom: Arras
+    lat: 50.2893
+    lon: 2.7679
+    dep: '62'
+    rayon_km: 15
+    poids: 65
+  - nom: Dunkerque
+    lat: 51.0183
+    lon: 2.3431
+    dep: '59'
+    rayon_km: 15
+    poids: 65
+  teletravail: true
+  domaine: Développement logiciel / applications
+  mots_cles:
+  - stage développeur
+  - stage développement logiciel
+  - stage informatique
+  - stagiaire développeur
+  - stage Java
+  - stage Python
+  - stage C#
+  - stage développement application
+  departements:
+  - '59'
+  - '62'
+metier_cible:
+  favoriser:
+  - développement
+  - développeur
+  - logiciel
+  - application
+  - java
+  - python
+  - c#
+  - .net
+  - api
+  eviter:
+  - support
+  - helpdesk
+  - hotline
+  - technicien de proximité
+entreprises_prioritaires: []
+competences:
+  langages:
+  - Python
+  - SQL
+  - C
+  - C++
+  - Java
+  - JavaScript
+  - PHP
+  - HTML
+  - CSS
+  frameworks:
+  - Symfony
+  - WordPress
+  - JavaFX
+  - jQuery
+  outils:
+  - Git
+  - Linux
+  - Docker
+  - PostgreSQL
+  - MariaDB
+  bdd:
+  - PostgreSQL
+  - MariaDB
+  - MySQL
+  soft_skills:
+  - travail d'équipe
+  - rigueur
+  - curiosité
+  - autonomie
+projets:
+- Application graphique de résolution et gestion de grilles en Python (PyQt6, architecture
+  MVC, travail en équipe)
+- Déploiement et sécurisation d'un serveur web de production sous Debian 13 (Nginx,
+  PHP, PostgreSQL, MariaDB, HTTPS)
+- Extension Adobe Premiere Pro de découpe automatique des silences en JavaScript et
+  ExtendScript
+tri:
+  score_minimum_shortlist: 55
+  taille_shortlist: 10

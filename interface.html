@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recherche de stage — suivi</title>
+<style>
+  :root {
+    --bg: #f5f5f2; --panel: #ffffff; --ink: #1d1d1b; --muted: #6f6f69; --line: #e6e5df;
+    --accent: #2f5d50; --accent-soft: #e6efeb;
+    --ok: #2f7a4f; --ok-soft: #e4f2e9; --warn: #9a6a12; --warn-soft: #f8efd9;
+    --no: #9b3b32; --no-soft: #f6e3e0; --blue: #2d5a8c; --blue-soft: #e3ecf6; --grey-soft: #efefea;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; font: 14px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink); background: var(--bg); }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 7px 12px; }
+  button:hover { border-color: #cfcec6; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover { filter: brightness(1.08); }
+  button.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+  button.ghost:hover { color: var(--ink); background: var(--grey-soft); }
+  button:disabled { opacity: .55; cursor: default; }
+
+  .app { display: grid; grid-template-rows: auto 1fr; height: 100vh; }
+  header { display: flex; align-items: center; gap: 24px; padding: 14px 24px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 16px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
+  header h1 span { color: var(--muted); font-weight: 400; }
+  .stats { display: flex; gap: 22px; margin-left: 8px; }
+  .stat b { display: block; font-size: 18px; font-weight: 600; line-height: 1.1; }
+  .stat small { color: var(--muted); font-size: 12px; }
+  .stat.alert b { color: var(--warn); }
+  header .actions { margin-left: auto; display: flex; gap: 8px; }
+
+  main { display: grid; grid-template-columns: minmax(380px, 44%) 1fr; min-height: 0; }
+  .liste { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
+  .filtres { padding: 14px 18px 10px; display: flex; flex-direction: column; gap: 10px; }
+  .filtres input[type=search] { width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); outline: none; }
+  .filtres input[type=search]:focus { border-color: var(--accent); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { padding: 4px 10px; border-radius: 999px; font-size: 12.5px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); }
+  .chip.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .chip .n { opacity: .65; margin-left: 4px; }
+  .rows { overflow-y: auto; padding: 4px 10px 20px; }
+  .groupe { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 14px 10px 6px; }
+  .row { display: grid; grid-template-columns: 42px 1fr auto; gap: 12px; align-items: center; padding: 10px; border-radius: var(--radius); cursor: pointer; border: 1px solid transparent; }
+  .row:hover { background: #fbfbf9; border-color: var(--line); }
+  .row.sel { background: var(--panel); border-color: var(--accent); box-shadow: 0 1px 0 rgba(0,0,0,.03); }
+  .row.dim { opacity: .55; }
+  .score { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 13.5px; }
+  .s-hi { background: var(--ok-soft); color: var(--ok); }
+  .s-mid { background: var(--warn-soft); color: var(--warn); }
+  .s-lo { background: var(--grey-soft); color: var(--muted); }
+  .row .t { min-width: 0; }
+  .row .ent { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .pos { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .tags { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .star { color: #c2902a; margin-left: 4px; font-size: 12px; }
+
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 500; white-space: nowrap; }
+  .p-ok { background: var(--ok-soft); color: var(--ok); }
+  .p-warn { background: var(--warn-soft); color: var(--warn); }
+  .p-no { background: var(--no-soft); color: var(--no); }
+  .p-blue { background: var(--blue-soft); color: var(--blue); }
+  .p-grey { background: var(--grey-soft); color: var(--muted); }
+  .p-accent { background: var(--accent-soft); color: var(--accent); }
+
+  .detail { overflow-y: auto; padding: 28px 36px 60px; }
+  .vide { height: 100%; display: grid; place-items: center; color: var(--muted); text-align: center; }
+  .detail h2 { font-size: 22px; margin: 0 0 2px; letter-spacing: -.015em; }
+  .detail .sous { color: var(--muted); margin-bottom: 18px; }
+  .meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin-bottom: 22px; }
+  .meta div { background: var(--panel); padding: 10px 14px; }
+  .meta small { display: block; color: var(--muted); font-size: 11.5px; }
+  .meta b { font-weight: 500; }
+  section { margin-bottom: 22px; }
+  section h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+  .carte { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  ul.raisons { margin: 0; padding-left: 18px; }
+  ul.raisons li { margin: 2px 0; }
+  .barre { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .statuts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .statuts button { padding: 6px 11px; font-size: 13px; }
+  .statuts button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  a { color: var(--blue); }
+  .tabs { display: flex; gap: 4px; margin-bottom: 8px; }
+  .tabs button { border: none; background: transparent; padding: 6px 10px; color: var(--muted); border-radius: 6px; }
+  .tabs button.on { background: var(--grey-soft); color: var(--ink); font-weight: 500; }
+  textarea { width: 100%; min-height: 300px; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: #fcfcfa; resize: vertical; line-height: 1.5; outline: none; }
+  textarea:focus, .champ:focus { border-color: var(--accent); }
+  .champ { padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); outline: none; min-width: 260px; }
+  .aide { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 8px; opacity: 0; transition: .2s; pointer-events: none; max-width: 80vw; }
+  .toast.on { opacity: 1; transform: translateX(-50%); }
+  .toast.err { background: var(--no); }
+  .voile { position: fixed; inset: 0; background: rgba(29,29,27,.35); display: none; place-items: center; z-index: 10; }
+  .voile.on { display: grid; }
+  .modale { background: var(--panel); border-radius: 12px; padding: 22px; width: min(560px, 92vw); box-shadow: 0 20px 50px rgba(0,0,0,.18); }
+  .modale h3 { margin: 0 0 12px; font-size: 16px; }
+  .modale input, .modale textarea { width: 100%; }
+  .modale textarea { min-height: 160px; }
+  .modale .barre { justify-content: flex-end; margin-top: 14px; }
+  .chargement { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: tour .8s linear infinite; vertical-align: -2px; margin-right: 6px; }
+  @keyframes tour { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1 id="titre">Recherche de stage <span></span></h1>
+    <div class="stats" id="stats"></div>
+    <div class="actions">
+      <button class="ghost" onclick="ouvrirFichier('tableau')">Tableau Excel</button>
+      <button onclick="modaleAjout(true)">Ajouter une offre</button>
+      <button class="primary" id="btnChercher" onclick="chercher()">Chercher de nouvelles offres</button>
+    </div>
+  </header>
+  <main>
+    <div class="liste">
+      <div class="filtres">
+        <input type="search" id="q" placeholder="Rechercher une entreprise, une ville, une techno…" oninput="rendreListe()">
+        <div class="chips" id="vues"></div>
+        <div class="chips" id="zones"></div>
+      </div>
+      <div class="rows" id="rows"></div>
+    </div>
+    <div class="detail" id="detail"><div class="vide">Sélectionne une offre à gauche.</div></div>
+  </main>
+</div>
+
+<div class="voile" id="voile" onclick="if(event.target===this) modaleAjout(false)">
+  <div class="modale">
+    <h3>Ajouter une offre</h3>
+    <input class="champ" id="ajLien" placeholder="Lien de l'offre (https://…)">
+    <div class="aide">Ou colle le texte de l'annonce (utile si le site bloque la lecture, comme Indeed ou LinkedIn) :</div>
+    <textarea id="ajTexte" placeholder="Entreprise : …&#10;Lieu : …&#10;Texte de l'annonce…"></textarea>
+    <div class="barre">
+      <button class="ghost" onclick="modaleAjout(false)">Annuler</button>
+      <button class="primary" id="btnAjout" onclick="ajouter()">Analyser</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+let E = { offres: [], statuts: [] }, sel = null, vue = "a_traiter", zone = "toutes", onglet = "lettre", docs = null;
+
+const VUES = [
+  ["a_traiter", "À traiter"], ["en_cours", "Candidatures"], ["plus_tard", "Plus tard"], ["ecartees", "Écartées"], ["toutes", "Toutes"]
+];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+
+async function api(nom, donnees) {
+  const r = await fetch("/api/" + nom, donnees === undefined ? {} : { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(donnees) });
+  const j = await r.json().catch(() => ({ erreur: "Réponse illisible du serveur." }));
+  if (!r.ok) throw new Error(j.erreur || "Erreur");
+  return j;
+}
+function toast(msg, err) {
+  const t = $("toast"); t.textContent = msg; t.className = "toast on" + (err ? " err" : "");
+  clearTimeout(t._h); t._h = setTimeout(() => t.className = "toast", err ? 5000 : 3200);
+}
+async function charger(garderSel = true) {
+  try { E = await api("etat"); } catch (e) { return toast(e.message, true); }
+  if (E.titre) { $("titre").innerHTML = esc(E.titre) + (E.sous_titre ? ` <span>· ${esc(E.sous_titre)}</span>` : ""); document.title = E.titre + " — suivi"; }
+  if (!garderSel || !E.offres.find(o => o.id === sel)) sel = null;
+  rendreStats(); rendreListe(); rendreDetail();
+}
+
+function categorie(o) {
+  if (o.decision === "oui") return "en_cours";
+  if (o.statut && o.statut !== "À envoyer") return "en_cours";
+  if (o.decision === "non") return "ecartees";
+  if (o.decision === "plus_tard") return "plus_tard";
+  return o.score >= E.seuil ? "a_traiter" : "ecartees";
+}
+const zoneCourte = z => (z || "Inconnue");
+
+function rendreStats() {
+  const o = E.offres, c = k => o.filter(x => categorie(x) === k).length;
+  const envoyees = o.filter(x => ["Envoyée","Relancée","Entretien","Acceptée","Refus"].includes(x.statut)).length;
+  const entretiens = o.filter(x => ["Entretien","Acceptée"].includes(x.statut)).length;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const aRelancer = o.filter(x => x.statut === "Envoyée" && x.relance && parseFR(x.relance) <= today).length;
+  $("stats").innerHTML = [
+    [c("a_traiter"), "à traiter"], [envoyees, "envoyées"], [entretiens, "entretiens"], [aRelancer, "à relancer", aRelancer > 0]
+  ].map(([n, l, a]) => `<div class="stat${a ? " alert" : ""}"><b>${n}</b><small>${l}</small></div>`).join("")
+   + `<div class="stat"><b style="font-size:13px;font-weight:500;padding-top:4px">${esc(E.moteur)}</b><small>analyse</small></div>`;
+}
+function parseFR(s) { const [d, m, y] = s.split("/").map(Number); return new Date(y, m - 1, d); }
+
+function rendreListe() {
+  const q = $("q").value.trim().toLowerCase();
+  const cnt = k => E.offres.filter(o => k === "toutes" || categorie(o) === k).length;
+  $("vues").innerHTML = VUES.map(([k, l]) => `<button class="chip${vue === k ? " on" : ""}" onclick="vue='${k}';rendreListe()">${l}<span class="n">${cnt(k)}</span></button>`).join("");
+  const zonesDispo = ["toutes", ...new Set(E.offres.map(o => zoneCourte(o.zone)))];
+  $("zones").innerHTML = zonesDispo.map(z => `<button class="chip${zone === z ? " on" : ""}" onclick="zone='${esc(z)}';rendreListe()">${z === "toutes" ? "Toutes zones" : esc(z)}</button>`).join("");
+
+  let l = E.offres.filter(o => vue === "toutes" || categorie(o) === vue)
+    .filter(o => zone === "toutes" || zoneCourte(o.zone) === zone)
+    .filter(o => !q || [o.entreprise, o.poste, o.ville, o.zone, (o.technos || []).join(" "), o.notes].join(" ").toLowerCase().includes(q));
+
+  let html = "";
+  if (vue === "en_cours") {
+    const ordre = ["À envoyer", "Envoyée", "Relancée", "Entretien", "Acceptée", "Refus", "Abandon", ""];
+    for (const st of ordre) {
+      const g = l.filter(o => (o.statut || "") === st);
+      if (!g.length) continue;
+      html += `<div class="groupe">${st || "Dossier prêt"} · ${g.length}</div>` + g.map(ligne).join("");
+    }
+  } else html = l.map(ligne).join("");
+  $("rows").innerHTML = html || `<div class="vide" style="padding:40px">Rien ici pour l'instant.</div>`;
+}
+function ligne(o) {
+  const s = o.score >= 70 ? "s-hi" : o.score >= 55 ? "s-mid" : "s-lo";
+  const dim = categorie(o) === "ecartees" && vue !== "ecartees";
+  return `<div class="row${o.id === sel ? " sel" : ""}${dim ? " dim" : ""}" onclick="choisir('${o.id}')">
+    <div class="score ${s}">${o.score}</div>
+    <div class="t"><div class="ent">${esc(o.entreprise)}${o.prioritaire ? '<span class="star">★</span>' : ""}</div>
+      <div class="pos">${esc(o.poste)}</div></div>
+    <div class="tags">${categorie(o) === "en_cours" && o.statut ? pillStatut(o.statut) : pillVerdict(o.verdict)}<span class="pill p-grey">${esc(zoneCourte(o.zone))}</span></div>
+  </div>`;
+}
+function pillVerdict(v) {
+  const c = /^possible/i.test(v) ? "p-ok" : /négocier|vérifier/i.test(v) ? "p-warn" : /plan b/i.test(v) ? "p-blue" : "p-no";
+  return `<span class="pill ${c}">${esc(v || "?")}</span>`;
+}
+function pillStatut(s) {
+  const c = { "À envoyer": "p-accent", "Envoyée": "p-blue", "Relancée": "p-blue", "Entretien": "p-warn", "Acceptée": "p-ok", "Refus": "p-no", "Abandon": "p-grey" }[s] || "p-grey";
+  return `<span class="pill ${c}">${esc(s)}</span>`;
+}
+
+async function choisir(id) {
+  sel = id; docs = null; onglet = "lettre";
+  rendreListe(); rendreDetail();
+  const o = E.offres.find(x => x.id === id);
+  if (o && o.dossier_pret) {
+    try { docs = await api("documents", { id }); rendreDetail(); } catch (e) { toast(e.message, true); }
+  }
+}
+
+function rendreDetail() {
+  const o = E.offres.find(x => x.id === sel), d = $("detail");
+  if (!o) { d.innerHTML = `<div class="vide">Sélectionne une offre à gauche.</div>`; return; }
+  const decided = categorie(o) === "en_cours";
+  const meta = [["Lieu", o.ville || "?"], ["Zone", zoneCourte(o.zone)], ["Durée", o.duree || "?"], ["Niveau", o.niveau || "?"]];
+  let h = `
+    <div class="barre" style="margin-bottom:8px">${pillVerdict(o.verdict)} ${decided && o.statut ? pillStatut(o.statut) : ""} ${o.prioritaire ? '<span class="pill p-warn">★ Prioritaire</span>' : ""}
+      <span style="color:var(--muted);font-size:12.5px;margin-left:4px">Score ${o.score}/100 · ${esc(o.moteur)}</span></div>
+    <h2>${esc(o.entreprise)}</h2>
+    <div class="sous">${esc(o.poste)}</div>
+    <div class="meta">${meta.map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join("")}</div>`;
+
+  if (o.notes) h += `<section><h3>Mes notes</h3><div class="carte">${esc(o.notes)}</div></section>`;
+  if (o.besoin && !/^Non détaillé/.test(o.besoin)) h += `<section><h3>Besoin de l'entreprise</h3><div class="carte">${esc(o.besoin)}</div></section>`;
+  h += `<section><h3>Pourquoi ce score</h3><div class="carte"><ul class="raisons">${o.raisons.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
+    ${o.technos.length ? `<div class="aide">Technos repérées : ${esc(o.technos.join(", "))}</div>` : ""}
+    ${o.url ? `<div class="aide"><a href="${esc(o.url)}" target="_blank" rel="noopener">Voir l'offre ↗</a></div>` : ""}</div></section>`;
+  if (o.questions.length) h += `<section><h3>Questions à poser</h3><div class="carte"><ul class="raisons">${o.questions.map(q => `<li>${esc(q)}</li>`).join("")}</ul></div></section>`;
+
+  if (!decided) {
+    h += `<section><h3>Décision</h3><div class="barre">
+      <button class="primary" onclick="preparer()">Préparer la candidature</button>
+      <button onclick="decider('plus_tard')">Plus tard</button>
+      <button class="ghost" onclick="decider('non')">Écarter</button>
+      ${o.decision ? `<button class="ghost" onclick="decider('reset')">Annuler la décision</button>` : ""}
+    </div><div class="aide">« Préparer » écrit la lettre et l'e-mail et ajoute l'entreprise au tableau. Rien n'est envoyé.</div></section>`;
+  } else {
+    h += `<section><h3>Suivi</h3><div class="statuts">${E.statuts.map(s => `<button class="${o.statut === s ? "on" : ""}" onclick="statut('${s}')">${s}</button>`).join("")}</div>
+      ${o.date_envoi ? `<div class="aide">Envoyée le ${esc(o.date_envoi)}${o.relance ? ` · relance conseillée le ${esc(o.relance)}` : ""}</div>` : ""}</section>`;
+    if (o.dossier_pret) {
+      h += `<section><h3>Candidature</h3>`;
+      if (!docs) h += `<div class="aide">Chargement…</div>`;
+      else h += `
+        <div class="tabs"><button class="${onglet === "lettre" ? "on" : ""}" onclick="changerOnglet('lettre')">Lettre de motivation</button>
+          <button class="${onglet === "email" ? "on" : ""}" onclick="changerOnglet('email')">E-mail</button></div>
+        <textarea id="txt">${esc(onglet === "lettre" ? docs.lettre : docs.email)}</textarea>
+        <div class="barre" style="margin-top:10px">
+          <button onclick="enregistrer()">Enregistrer</button>
+          <button class="ghost" onclick="ouvrirFichier('dossier')">Ouvrir le dossier</button>
+          <button class="ghost" onclick="ouvrirFichier('cv')">Ouvrir le CV</button>
+        </div>
+        <div class="carte" style="margin-top:16px">
+          <div class="barre"><input class="champ" id="dest" placeholder="E-mail du recruteur" value="${esc(o.email_dest)}">
+            <button class="primary" onclick="mailto()">Ouvrir dans ma messagerie</button></div>
+          <div class="aide">Ouvre un brouillon avec l'e-mail ci-dessus. Joins ton CV, relis, puis envoie toi-même. Si l'entreprise demande de postuler sur son site, utilise le lien de l'offre.</div>
+        </div>`;
+      h += `</section>`;
+    } else {
+      h += `<section><div class="barre"><button onclick="preparer()">Préparer la lettre et l'e-mail</button></div></section>`;
+    }
+  }
+  d.innerHTML = h;
+}
+
+function changerOnglet(t) { garderTexte(); onglet = t; rendreDetail(); }
+function garderTexte() { const t = $("txt"); if (t && docs) docs[onglet] = t.value; }
+
+async function occupe(btn, fn) {
+  const b = typeof btn === "string" ? $(btn) : btn, txt = b ? b.innerHTML : "";
+  if (b) { b.disabled = true; b.innerHTML = `<span class="chargement"></span>` + txt; }
+  try { await fn(); } catch (e) { toast(e.message, true); }
+  finally { if (b) { b.disabled = false; b.innerHTML = txt; } }
+}
+function chercher() {
+  return occupe("btnChercher", async () => { const r = await api("chercher", {}); toast(r.message); vue = "a_traiter"; await charger(); });
+}
+function modaleAjout(on) { $("voile").className = "voile" + (on ? " on" : ""); if (on) { $("ajLien").value = ""; $("ajTexte").value = ""; $("ajLien").focus(); } }
+function ajouter() {
+  return occupe("btnAjout", async () => {
+    const r = await api("ajouter", { lien: $("ajLien").value, texte: $("ajTexte").value });
+    modaleAjout(false); toast(r.message); vue = "toutes"; await charger(); choisir(r.id);
+  });
+}
+function preparer() {
+  return occupe(event.target, async () => { const r = await api("preparer", { id: sel }); toast(r.message); await charger(); await choisir(sel); });
+}
+function decider(choix) {
+  return occupe(event.target, async () => { const r = await api("decision", { id: sel, choix }); toast(r.message); await charger(); });
+}
+function statut(s) {
+  return occupe(event.target, async () => { const r = await api("statut", { id: sel, statut: s }); toast(r.message); await charger(); });
+}
+function enregistrer() {
+  garderTexte();
+  return occupe(event.target, async () => { const r = await api("enregistrer", { id: sel, lettre: docs.lettre, email: docs.email }); toast(r.message); });
+}
+function mailto() {
+  garderTexte();
+  return occupe(event.target, async () => {
+    const r = await api("mailto", { id: sel, dest: $("dest").value, email: docs.email });
+    window.location.href = r.lien; toast(r.message);
+  });
+}
+function ouvrirFichier(quoi) { api("ouvrir", { quoi, id: sel }).then(r => toast(r.message)).catch(e => toast(e.message, true)); }
+
+document.addEventListener("keydown", e => { if (e.key === "Escape") modaleAjout(false); });
+charger();
+</script>
+</body>
+</html>

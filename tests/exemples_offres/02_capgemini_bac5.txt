@@ -1,0 +1,4 @@
+Développeuse / Développeur Full Stack - Stage
+Lille
+Stage de fin d'études de 6 mois pour un étudiant en dernière année de Master ou école d'ingénieur (Bac+5).
+Vous développerez des fonctionnalités en Java, Spring Boot et React. Anglais B2 requis.

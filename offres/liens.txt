@@ -1,0 +1,1 @@
+# Colle ici les liens d'offres (un par ligne). Les lignes qui ne commencent pas par http sont ignorées.

@@ -1,0 +1,6 @@
+Stage - 3 mois - Développeur Python - Supervision F/H
+Entreprise : BPCE Infogérance & Technologies
+Lieu : Lezennes
+Développer des scripts Python et des dashboards Splunk pour la supervision de l'infrastructure.
+Compétences : Python, SQL, notions système et réseau.
+Niveau d'études : tu prépares un diplôme de niveau Licence (Bac+2 / Bac+3) en informatique.

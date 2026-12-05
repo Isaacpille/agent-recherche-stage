@@ -1,0 +1,13 @@
+# Données personnelles : jamais sur GitHub
+profil.yaml
+data/
+candidatures/
+Suivi_stages.xlsx
+CV.pdf
+*.zip
+*.bak
+sauvegarde_*/
+offres/*.txt
+!offres/liens.txt
+__pycache__/
+.env

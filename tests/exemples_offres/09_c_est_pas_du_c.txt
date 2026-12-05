@@ -1,0 +1,4 @@
+Stage développeur web
+Entreprise : Test
+Lieu : Lille
+C'est un stage de 2 mois en PHP. Bac+2 accepté. On utilise aussi du C# et du C++.

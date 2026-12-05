@@ -1,0 +1,9 @@
+Entreprise : Exemple Dunkerque SARL
+Stagiaire développeur(se) web H/F
+Dunkerque (59) - Stage - En présentiel
+Nous cherchons un stagiaire pour épauler notre responsable informatique.
+- Participer à la conception et au développement d'applications web internes (logistique, gestion)
+- Développer en HTML, CSS, PHP, JavaScript et SQL
+- Tester et corriger les anomalies
+Profil : étudiant Bac+2 à Bac+5 en informatique (BUT, BTS...).
+Rémunération : 4,50 € par heure, 35 h par semaine. Début avril, durée 10 semaines.
